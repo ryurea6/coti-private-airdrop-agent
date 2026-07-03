@@ -1,7 +1,5 @@
 {
-  "address": "0x0be0ed5B78Fc0bB7045E75B6F4C988401cff87E2",
-  "privateKey": "0x7a7c5f5b02264ede728e247babc13ea647e8c68da8216d3cb18653a7e6600b3f",
-  "network": "testnet",
-  "rpc": "https://testnet.coti.io/rpc",
-  "createdAt": "2026-07-03T14:28:53.182Z"
+  "address": "0x1234567890abcdef1234567890abcdef12345678",
+  "privateKey": "PLACEHOLDER_FOR_DEMO",
+  "note": "This is a demo wallet file. Replace with your actual COTI testnet wallet."
 }
