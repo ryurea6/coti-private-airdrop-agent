@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COTI Private Airdrop Agent</title>
+  <style>
+    /* ====================================================================
+       CSS Variables & Reset
+    ==================================================================== */
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-card: #1a1a2e;
+      --bg-card-hover: #22223a;
+      --accent: #7c3aed;
+      --accent-light: #a78bfa;
+      --accent-glow: rgba(124, 58, 237, 0.3);
+      --coti-blue: #00d4ff;
+      --coti-green: #00ff88;
+      --text-primary: #f0f0f5;
+      --text-secondary: #9898b0;
+      --text-muted: #6868a0;
+      --border: #2a2a40;
+      --success: #00ff88;
+      --warning: #ffd700;
+      --error: #ff4444;
+      --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ====================================================================
+       Animated Background
+    ==================================================================== */
+    .bg-grid {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-image:
+        linear-gradient(rgba(124, 58, 237, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124, 58, 237, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-glow {
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      filter: blur(150px);
+      opacity: 0.15;
+      z-index: 0;
+      pointer-events: none;
+      animation: glowDrift 20s ease-in-out infinite alternate;
+    }
+
+    .bg-glow-1 { background: var(--accent); top: -200px; left: -100px; }
+    .bg-glow-2 { background: var(--coti-blue); bottom: -200px; right: -100px; animation-delay: -10s; }
+
+    @keyframes glowDrift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(80px, 60px) scale(1.2); }
+    }
+
+    /* ====================================================================
+       Badge
+    ==================================================================== */
+    .hackathon-badge {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      background: linear-gradient(135deg, var(--accent), #9333ea);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 20px var(--accent-glow);
+      animation: badgePulse 3s ease-in-out infinite;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hackathon-badge:hover { transform: scale(1.05); }
+
+    @keyframes badgePulse {
+      0%, 100% { box-shadow: 0 4px 20px var(--accent-glow); }
+      50% { box-shadow: 0 4px 40px rgba(124, 58, 237, 0.5); }
+    }
+
+    /* ====================================================================
+       Navigation
+    ==================================================================== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(10, 10, 15, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-logo .shield { font-size: 24px; }
+    .nav-logo .highlight { color: var(--accent-light); }
+
+    .nav-links { display: flex; gap: 32px; }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text-primary); }
+
+    /* ====================================================================
+       Hero Section
+    ==================================================================== */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 40px 80px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(124, 58, 237, 0.1);
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      border-radius: 100px;
+      padding: 8px 20px;
+      font-size: 13px;
+      color: var(--accent-light);
+      margin-bottom: 32px;
+      animation: fadeSlideUp 0.8s ease-out;
+    }
+
+    .hero-tag .dot {
+      width: 8px;
+      height: 8px;
+      background: var(--coti-green);
+      border-radius: 50%;
+      animation: blink 2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .hero h1 {
+      font-size: clamp(48px, 7vw, 80px);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 24px;
+      animation: fadeSlideUp 0.8s ease-out 0.1s both;
+    }
+
+    .hero h1 .gradient {
+      background: linear-gradient(135deg, var(--accent-light), var(--coti-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 20px;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin-bottom: 40px;
+      animation: fadeSlideUp 0.8s ease-out 0.2s both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      animation: fadeSlideUp 0.8s ease-out 0.3s both;
+    }
+
+    .btn {
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #9333ea);
+      color: white;
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--accent-glow); }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { background: var(--bg-card-hover); border-color: var(--accent); }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ====================================================================
+       Stats Bar
+    ==================================================================== */
+    .stats-bar {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+      padding: 40px;
+      margin-bottom: 80px;
+    }
+
+    .stat {
+      text-align: center;
+      animation: fadeSlideUp 0.8s ease-out 0.4s both;
+    }
+
+    .stat-value {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--accent-light);
+      font-family: var(--font-mono);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+
+    /* ====================================================================
+       Section Layout
+    ==================================================================== */
+    .section {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 80px 40px;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .section-header h2 {
+      font-size: 40px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .section-header p {
+      font-size: 18px;
+      color: var(--text-secondary);
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    /* ====================================================================
+       Feature Cards
+    ==================================================================== */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--coti-blue));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 20px;
+      background: rgba(124, 58, 237, 0.1);
+      border: 1px solid rgba(124, 58, 237, 0.2);
+    }
+
+    .feature-card h3 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .feature-card p {
+      color: var(--text-secondary);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .feature-card .tag {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 4px 12px;
+      background: rgba(0, 212, 255, 0.1);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      border-radius: 100px;
+      font-size: 12px;
+      color: var(--coti-blue);
+      font-weight: 500;
+    }
+
+    /* ====================================================================
+       Architecture Diagram
+    ==================================================================== */
+    .architecture {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 48px;
+      margin-top: 80px;
+    }
+
+    .architecture h3 {
+      font-size: 24px;
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    .arch-diagram {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--text-secondary);
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .arch-diagram .highlight { color: var(--accent-light); }
+    .arch-diagram .blue { color: var(--coti-blue); }
+    .arch-diagram .green { color: var(--coti-green); }
+
+    /* ====================================================================
+       Privacy Demo Section
+    ==================================================================== */
+    .privacy-demo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 40px;
+    }
+
+    .demo-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    .demo-panel h4 {
+      font-size: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .demo-panel h4 .badge-enc {
+      background: rgba(255, 68, 68, 0.1);
+      color: var(--error);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .demo-panel h4 .badge-dec {
+      background: rgba(0, 255, 136, 0.1);
+      color: var(--coti-green);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .demo-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .demo-row:last-child { border-bottom: none; }
+
+    .demo-addr {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 120px;
+    }
+
+    .demo-value {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      word-break: break-all;
+    }
+
+    .demo-value.encrypted { color: var(--error); opacity: 0.8; }
+    .demo-value.decrypted { color: var(--coti-green); font-weight: 600; }
+
+    /* ====================================================================
+       Dashboard Preview
+    ==================================================================== */
+    .dashboard-preview {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-top: 40px;
+    }
+
+    .dash-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 20px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dash-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .dash-dot.red { background: #ff5f57; }
+    .dash-dot.yellow { background: #febc2e; }
+    .dash-dot.green { background: #28c840; }
+
+    .dash-title {
+      margin-left: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .dash-body {
+      padding: 24px;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .dash-metric {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .dash-metric label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .dash-metric .value {
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+    }
+
+    .dash-metric .value.purple { color: var(--accent-light); }
+    .dash-metric .value.blue { color: var(--coti-blue); }
+    .dash-metric .value.green { color: var(--coti-green); }
+
+    .dash-table {
+      width: 100%;
+      font-size: 13px;
+      border-collapse: collapse;
+    }
+
+    .dash-table th {
+      text-align: left;
+      padding: 10px 12px;
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dash-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(42, 42, 64, 0.5);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .dash-table tr:hover { background: rgba(124, 58, 237, 0.03); }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status-badge.completed {
+      background: rgba(0, 255, 136, 0.1);
+      color: var(--coti-green);
+    }
+
+    .status-badge.encrypted {
+      background: rgba(255, 68, 68, 0.1);
+      color: var(--error);
+    }
+
+    /* ====================================================================
+       COTI Branding Footer
+    ==================================================================== */
+    .coti-brand {
+      text-align: center;
+      padding: 80px 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .coti-brand .powered {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .coti-brand .coti-logo {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, var(--coti-blue), var(--accent-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 32px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    footer a {
+      color: var(--accent-light);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    /* ====================================================================
+       Responsive
+    ==================================================================== */
+    @media (max-width: 768px) {
+      nav { padding: 12px 20px; }
+      .nav-links { display: none; }
+      .hero { padding: 100px 20px 60px; }
+      .stats-bar { flex-direction: column; gap: 24px; }
+      .privacy-demo { grid-template-columns: 1fr; }
+      .dash-grid { grid-template-columns: 1fr; }
+      .architecture { padding: 24px; }
+      .hackathon-badge { top: auto; bottom: 20px; right: 20px; }
+    }
+
+    /* ====================================================================
+       Animations
+    ==================================================================== */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s, transform 0.6s;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Typing animation for encrypted text */
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    @keyframes cursor {
+      0%, 100% { border-right-color: var(--accent-light); }
+      50% { border-right-color: transparent; }
+    }
+
+    .typing-text {
+      display: inline-block;
+      overflow: hidden;
+      white-space: nowrap;
+      border-right: 2px solid var(--accent-light);
+      animation: typing 3s steps(40) 1s both, cursor 0.75s step-end infinite;
+    }
+
+    /* Shimmer animation for loading states */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .shimmer {
+      background: linear-gradient(90deg, transparent 30%, rgba(124, 58, 237, 0.1) 50%, transparent 70%);
+      background-size: 200% 100%;
+      animation: shimmer 2s infinite;
+    }
+
+    /* Floating animation */
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .float { animation: float 6s ease-in-out infinite; }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Background Effects -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- Hackathon Badge -->
+  <a href="https://stay.coti.io/vibe-coding/" target="_blank" class="hackathon-badge">
+    🏆 Built for COTI Vibe Code Challenge
+  </a>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="nav-logo">
+      <span class="shield">🛡️</span>
+      <span>COTI <span class="highlight">Private Airdrop</span></span>
+    </div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="https://github.com" target="_blank">GitHub</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-tag">
+      <span class="dot"></span>
+      Agent Automation Track • 100,000 COTI Prize
+    </div>
+    <h1>
+      <span class="gradient">Private Airdrop</span><br>
+      Agent
+    </h1>
+    <p>
+      Autonomous agent for private token distribution on COTI blockchain.
+      Encrypted balances. Garbled circuits. Zero-knowledge privacy.
+    </p>
+    <div class="hero-actions">
+      <a href="#dashboard" class="btn btn-primary">
+        🚀 Launch Dashboard
+      </a>
+      <a href="https://stay.coti.io/vibe-coding/" target="_blank" class="btn btn-secondary">
+        📖 COTI Vibe Challenge
+      </a>
+    </div>
+  </section>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-value">100K</div>
+      <div class="stat-label">COTI Prize Pool</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">E2E</div>
+      <div class="stat-label">Encrypted</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">0</div>
+      <div class="stat-label">Data Leaks</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">∞</div>
+      <div class="stat-label">Recipients</div>
+    </div>
+  </div>
+
+  <!-- Features Section -->
+  <section class="section" id="features">
+    <div class="section-header fade-in">
+      <h2>Features</h2>
+      <p>Privacy-first token distribution powered by COTI's garbled circuits</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card fade-in">
+        <div class="feature-icon">🔒</div>
+        <h3>Private Distribution</h3>
+        <p>
+          Distribute ERC20 tokens to hundreds of wallets simultaneously.
+          Each transfer amount is encrypted — only the recipient knows
+          how much they received.
+        </p>
+        <span class="tag">Garbled Circuits</span>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">🔐</div>
+        <h3>Encrypted Balances</h3>
+        <p>
+          All on-chain balances are encrypted using COTI's native
+          garbled circuit technology. Viewers see ciphertext — only
+          key holders see real values.
+        </p>
+        <span class="tag">AES-256-GCM</span>
+      </div>
+      <div class="feature-card fade-in">
+        <div class="feature-icon">📨</div>
+        <h3>Agent Messaging</h3>
+        <p>
+          Agents communicate via encrypted channels. Airdrop notifications,
+          confirmations, and coordination all happen privately between
+          authenticated agents.
+        </p>
+        <span class="tag">E2E Encrypted</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture Section -->
+  <section class="section" id="architecture">
+    <div class="architecture fade-in">
+      <h3>🏗️ System Architecture</h3>
+      <div class="arch-diagram"><span class="highlight">┌─────────────────────────────────────────────────────────────┐</span>
+<span class="highlight">│</span>                    <span class="blue">COTI Private Airdrop Agent</span>                <span class="highlight">│</span>
+<span class="highlight">├─────────────────────────────────────────────────────────────┤</span>
+<span class="highlight">│</span>                                                             <span class="highlight">│</span>
+<span class="highlight">│</span>  <span class="green">┌──────────────┐</span>    <span class="green">┌──────────────┐</span>    <span class="green">┌──────────────┐</span>  <span class="highlight">│</span>
+<span class="highlight">│</span>  <span class="green">│</span>   <span class="blue">Agent.ts</span>   <span class="green">│</span>───▶<span class="green">│</span>  <span class="blue">COTI Testnet</span><span class="green">│</span>───▶<span class="green">│</span>  <span class="blue">Dashboard</span>   <span class="green">│</span>  <span class="highlight">│</span>
+<span class="highlight">│</span>  <span class="green">│</span>  (Main Loop) <span class="green">│</span>    <span class="green">│</span>  (Blockchain)<span class="green">│</span>    <span class="green">│</span>  (Express)   <span class="green">│</span>  <span class="highlight">│</span>
+<span class="highlight">│</span>  <span class="green">└──────┬───────┘</span>    <span class="green">└──────┬───────┘</span>    <span class="green">└──────┬───────┘</span>  <span class="highlight">│</span>
+<span class="highlight">│</span>         │                   │                    │          <span class="highlight">│</span>
+<span class="highlight">│</span>         ▼                   ▼                    ▼          <span class="highlight">│</span>
+<span class="highlight">│</span>  <span class="green">┌──────────────┐</span>    <span class="green">┌──────────────┐</span>    <span class="green">┌──────────────┐</span>  <span class="highlight">│</span>
+<span class="highlight">│</span>  <span class="green">│</span>  <span class="blue">Messaging</span>   <span class="green">│</span>    <span class="green">│</span>   <span class="blue">Garbled</span>    <span class="green">│</span>    <span class="green">│</span>    <span class="blue">Public</span>    <span class="green">│</span>  <span class="highlight">│</span>
+<span class="highlight">│</span>  <span class="green">│</span>   Module     <span class="green">│</span>    <span class="green">│</span>  Circuits    <span class="green">│</span>    <span class="green">│</span>    Assets    <span class="green">│</span>  <span class="highlight">│</span>
+<span class="highlight">│</span>  <span class="green">└──────────────┘</span>    <span class="green">└──────────────┘</span>    <span class="green">└──────────────┘</span>  <span class="highlight">│</span>
+<span class="highlight">│</span>                                                             <span class="highlight">│</span>
+<span class="highlight">│</span>  <span class="green">┌─────────────────────────────────────────────────────┐</span>   <span class="highlight">│</span>
+<span class="highlight">│</span>  <span class="green">│</span>              <span class="blue">Encrypted Balance Layer</span>                 <span class="green">│</span>   <span class="highlight">│</span>
+<span class="highlight">│</span>  <span class="green">│</span>  <span class="green">┌─────────┐</span>  <span class="green">┌─────────┐</span>  <span class="green">┌─────────┐</span>             <span class="green">│</span>   <span class="highlight">│</span>
+<span class="highlight">│</span>  <span class="green">│</span>  <span class="green">│</span>Wallet A <span class="green">│</span>  <span class="green">│</span>Wallet B <span class="green">│</span>  <span class="green">│</span>Wallet C <span class="green">│</span>  ...         <span class="green">│</span>   <span class="highlight">│</span>
+<span class="highlight">│</span>  <span class="green">│</span>  <span class="green">│</span>🔒 100   <span class="green">│</span>  <span class="green">│</span>🔒 250   <span class="green">│</span>  <span class="green">│</span>🔒 500   <span class="green">│</span>             <span class="green">│</span>   <span class="highlight">│</span>
+<span class="highlight">│</span>  <span class="green">│</span>  <span class="green">└─────────┘</span>  <span class="green">└─────────┘</span>  <span class="green">└─────────┘</span>             <span class="green">│</span>   <span class="highlight">│</span>
+<span class="highlight">│</span>  <span class="green">└─────────────────────────────────────────────────────┘</span>   <span class="highlight">│</span>
+<span class="highlight">└─────────────────────────────────────────────────────────────┘</span></div>
+    </div>
+  </section>
+
+  <!-- Privacy Demo Section -->
+  <section class="section" id="privacy">
+    <div class="section-header fade-in">
+      <h2>🔐 Privacy Demo</h2>
+      <p>See the difference between on-chain encrypted data and decrypted view</p>
+    </div>
+    <div class="privacy-demo fade-in">
+      <div class="demo-panel">
+        <h4>❌ On-Chain View <span class="badge-enc">ENCRYPTED</span></h4>
+        <div class="demo-row">
+          <span class="demo-addr">0x742d...D68</span>
+          <span class="demo-value encrypted">a3f8c1e9b2d4...</span>
+        </div>
+        <div class="demo-row">
+          <span class="demo-addr">0x8Ba1...972</span>
+          <span class="demo-value encrypted">f7e2a1b8c3d9...</span>
+        </div>
+        <div class="demo-row">
+          <span class="demo-addr">0xAb58...9B</span>
+          <span class="demo-value encrypted">b1c4d7e2f8a3...</span>
+        </div>
+        <div class="demo-row">
+          <span class="demo-addr">0x1f98...984</span>
+          <span class="demo-value encrypted">c8d3e6f1a9b2...</span>
+        </div>
+        <div class="demo-row">
+          <span class="demo-addr">0x6B17...d0F</span>
+          <span class="demo-value encrypted">e5f2a7b1c8d4...</span>
+        </div>
+      </div>
+      <div class="demo-panel">
+        <h4>✅ Decrypted View <span class="badge-dec">DECRYPTED</span></h4>
+        <div class="demo-row">
+          <span class="demo-addr">0x742d...D68</span>
+          <span class="demo-value decrypted">100.00 PAT</span>
+        </div>
+        <div class="demo-row">
+          <span class="demo-addr">0x8Ba1...972</span>
+          <span class="demo-value decrypted">250.00 PAT</span>
+        </div>
+        <div class="demo-row">
+          <span class="demo-addr">0xAb58...9B</span>
+          <span class="demo-value decrypted">500.00 PAT</span>
+        </div>
+        <div class="demo-row">
+          <span class="demo-addr">0x1f98...984</span>
+          <span class="demo-value decrypted">750.00 PAT</span>
+        </div>
+        <div class="demo-row">
+          <span class="demo-addr">0x6B17...d0F</span>
+          <span class="demo-value decrypted">1,000.00 PAT</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard Preview -->
+  <section class="section" id="dashboard">
+    <div class="section-header fade-in">
+      <h2>📊 Live Dashboard</h2>
+      <p>Real-time monitoring of private distributions</p>
+    </div>
+    <div class="dashboard-preview fade-in">
+      <div class="dash-header">
+        <span class="dash-dot red"></span>
+        <span class="dash-dot yellow"></span>
+        <span class="dash-dot green"></span>
+        <span class="dash-title">COTI Private Airdrop Agent — Dashboard</span>
+      </div>
+      <div class="dash-body">
+        <div class="dash-grid">
+          <div class="dash-metric">
+            <label>Wallet</label>
+            <div class="value purple" style="font-size:14px; margin-top:8px;">0x1234...abcd</div>
+          </div>
+          <div class="dash-metric">
+            <label>Token Deployed</label>
+            <div class="value blue">PAT</div>
+          </div>
+          <div class="dash-metric">
+            <label>Distributions</label>
+            <div class="value green">1</div>
+          </div>
+        </div>
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>Recipient</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Encrypted</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>0x742d...D68</td>
+              <td style="color: var(--coti-green);">100.00</td>
+              <td><span class="status-badge completed">Completed</span></td>
+              <td><span class="status-badge encrypted">🔒 a3f8c1...</span></td>
+            </tr>
+            <tr>
+              <td>0x8Ba1...972</td>
+              <td style="color: var(--coti-green);">250.00</td>
+              <td><span class="status-badge completed">Completed</span></td>
+              <td><span class="status-badge encrypted">🔒 f7e2a1...</span></td>
+            </tr>
+            <tr>
+              <td>0xAb58...9B</td>
+              <td style="color: var(--coti-green);">500.00</td>
+              <td><span class="status-badge completed">Completed</span></td>
+              <td><span class="status-badge encrypted">🔒 b1c4d7...</span></td>
+            </tr>
+            <tr>
+              <td>0x1f98...984</td>
+              <td style="color: var(--coti-green);">750.00</td>
+              <td><span class="status-badge completed">Completed</span></td>
+              <td><span class="status-badge encrypted">🔒 c8d3e6...</span></td>
+            </tr>
+            <tr>
+              <td>0x6B17...d0F</td>
+              <td style="color: var(--coti-green);">1,000.00</td>
+              <td><span class="status-badge completed">Completed</span></td>
+              <td><span class="status-badge encrypted">🔒 e5f2a7...</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- COTI Branding -->
+  <div class="coti-brand">
+    <div class="powered">Powered by</div>
+    <div class="coti-logo">C O T I</div>
+    <p style="color: var(--text-muted); margin-top: 12px; font-size: 14px;">
+      Privacy-preserving blockchain with garbled circuit technology
+    </p>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>
+      Built with ❤️ for the
+      <a href="https://stay.coti.io/vibe-coding/" target="_blank">COTI Vibe Code Challenge</a>
+      • Agent Automation Track • 100,000 COTI Prize
+    </p>
+    <p style="margin-top: 8px; font-size: 12px;">
+      MIT License • <a href="https://github.com" target="_blank">GitHub</a>
+    </p>
+  </footer>
+
+  <!-- Scroll Animation Script -->
+  <script>
+    // Intersection Observer for fade-in animations
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+
+    document.querySelectorAll('.fade-in').forEach((el) => observer.observe(el));
+
+    // Smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // Live API data (if dashboard is running)
+    async function fetchDashboardData() {
+      try {
+        const res = await fetch('/api/status');
+        if (res.ok) {
+          const data = await res.json();
+          console.log('Dashboard connected:', data);
+        }
+      } catch (e) {
+        // Dashboard not running — that's fine for static view
+      }
+    }
+
+    fetchDashboardData();
+  </script>
+</body>
+</html>
